@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>Flow Shop — Lavender Edition | Fashion Store</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #E9DFF5;  /* soft light lavender background */
+      font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    /* Main app container - full width, no phone frame */
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #F5F0FF;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px -12px rgba(85, 60, 120, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* status bar style (optional, kept for consistency) */
+    .status-bar {
+      background: #F5F0FF;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2D2A2E;
+      border-bottom: 1px solid #E4D9F0;
+    }
+
+    /* App header */
+    .app-header {
+      padding: 16px 24px;
+      background: #F5F0FF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid #E4D9F0;
+    }
+
+    .logo h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6A4E7A 0%, #9B7BB5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .logo p {
+      font-size: 11px;
+      font-weight: 600;
+      color: #7C5F8C;
+      letter-spacing: 0.4px;
+      margin-top: 4px;
+    }
+
+    .header-icons {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .header-icons i {
+      font-size: 24px;
+      color: #3C3542;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .header-icons i:active {
+      transform: scale(0.94);
+      color: #9B4B6E;
+    }
+    .heart-badge {
+      position: relative;
+    }
+    .heart-count-badge {
+      position: absolute;
+      top: -8px;
+      right: -10px;
+      background: #9B4B6E;
+      color: #FBF8FF;
+      border-radius: 30px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      min-width: 18px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* Search section */
+    .search-section {
+      padding: 20px 24px 16px;
+    }
+    .search-box {
+      background: #F1EBFC;
+      border-radius: 60px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid #D9CDEC;
+      transition: all 0.2s;
+      max-width: 500px;
+    }
+    .search-box:focus-within {
+      border-color: #9B4B6E;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(155, 75, 110, 0.15);
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      flex: 1;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      color: #2D2A2E;
+    }
+    .search-box input::placeholder {
+      color: #A696C0;
+    }
+    .search-box i {
+      color: #9B4B6E;
+      font-size: 18px;
+    }
+
+    /* Categories + Filters */
+    .categories {
+      padding: 8px 24px 16px;
+    }
+    .section-title {
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #2D2A2E;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .cat-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+    }
+    .cat-item {
+      background: #F1EBFC;
+      padding: 10px 24px;
+      border-radius: 60px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #3C3542;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .cat-item i {
+      margin-right: 8px;
+      font-size: 13px;
+    }
+    .cat-item.active {
+      background: #9B4B6E;
+      color: #FFFFFF;
+      border-color: #87405F;
+      box-shadow: 0 4px 12px rgba(155, 75, 110, 0.3);
+    }
+    .filter-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-select {
+      background: #FFFFFF;
+      border: 1px solid #CBB8E2;
+      padding: 10px 20px;
+      border-radius: 60px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      color: #2D2A2E;
+      transition: 0.15s;
+    }
+    .filter-select:focus {
+      outline: none;
+      border-color: #9B4B6E;
+    }
+
+    /* Main content - grid adapts to screen */
+    .main-content {
+      padding: 8px 24px 24px;
+      flex: 1;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    /* Product cards */
+    .product-card {
+      background: #FFFFFF;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(100, 70, 130, 0.08);
+      border: 1px solid #E5D9F2;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 28px rgba(100, 70, 130, 0.12);
+    }
+    .product-card:active {
+      transform: scale(0.98);
+    }
+    /* Heart button */
+    .heart-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(4px);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      font-size: 18px;
+      border: 1px solid #EADEFC;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: 0.1s;
+    }
+    .heart-btn i {
+      color: #B7A4D0;
+      transition: 0.1s;
+    }
+    .heart-btn.liked i {
+      color: #9B4B6E;
+      text-shadow: 0 0 3px rgba(155, 75, 110, 0.3);
+    }
+    .heart-btn:active {
+      transform: scale(0.92);
+    }
+    .product-img {
+      background: #F9F5FF;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .product-card:hover .product-img img {
+      transform: scale(1.03);
+    }
+    .product-info {
+      padding: 16px 16px 20px;
+    }
+    .product-title {
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #2D2A2E;
+    }
+    .product-price {
+      font-weight: 800;
+      color: #9B4B6E;
+      font-size: 18px;
+      margin: 8px 0;
+    }
+    .product-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7F6B95;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .btn-add {
+      background: #9B4B6E;
+      border: none;
+      padding: 12px 0;
+      width: 100%;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-add:active {
+      transform: scale(0.96);
+      background: #7C3A58;
+    }
+
+    /* Cart bar - fixed at bottom on mobile, but inline on desktop */
+    .cart-bar {
+      background: #FDFCFF;
+      border-top: 2px solid #E4D8F0;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: auto;
+    }
+    .cart-info {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .cart-icon {
+      position: relative;
+    }
+    .cart-count {
+      position: absolute;
+      top: -10px;
+      right: -12px;
+      background: #9B4B6E;
+      color: white;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      min-width: 20px;
+      text-align: center;
+    }
+    .cart-total {
+      font-weight: 800;
+      font-size: 24px;
+      color: #9B4B6E;
+    }
+    .checkout-btn {
+      background: #2D2A2E;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transition: 0.15s;
+    }
+    .checkout-btn:active {
+      background: #9B4B6E;
+      transform: scale(0.97);
+    }
+
+    /* Profile panel - full screen overlay */
+    .profile-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(65, 50, 85, 0.6);
+      z-index: 2000;
+      display: none;
+      justify-content: flex-end;
+      backdrop-filter: blur(5px);
+    }
+    .profile-panel {
+      width: 100%;
+      max-width: 400px;
+      background: #FEFBFF;
+      height: 100%;
+      padding: 32px 28px;
+      box-shadow: -6px 0 32px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      animation: slideIn 0.25s ease;
+      overflow-y: auto;
+      border-left: 4px solid #9B4B6E;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .profile-avatar {
+      background: linear-gradient(135deg, #B392D0, #9B4B6E);
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      color: white;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 18px rgba(155, 75, 110, 0.25);
+    }
+    .profile-field {
+      margin: 16px 0;
+    }
+    .profile-field label {
+      font-weight: 700;
+      font-size: 13px;
+      color: #6A5A7A;
+      letter-spacing: 0.3px;
+    }
+    .profile-field input {
+      width: 100%;
+      padding: 12px 0 8px 0;
+      border: none;
+      border-bottom: 2px solid #E0D4F0;
+      font-size: 16px;
+      font-weight: 500;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      background: transparent;
+      color: #2D2A2E;
+    }
+    .profile-field input:focus {
+      border-bottom-color: #9B4B6E;
+    }
+    .save-profile-btn, .close-profile {
+      background: #9B4B6E;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 60px;
+      font-weight: 700;
+      margin-top: 24px;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 15px;
+    }
+    .save-profile-btn:active, .close-profile:active {
+      background: #7C3A58;
+    }
+    .close-profile {
+      background: #EDE5F8;
+      color: #2D2A2E;
+      margin-top: 12px;
+    }
+    .favorites-section {
+      margin-top: 32px;
+      border-top: 1px solid #E4D9F0;
+      padding-top: 24px;
+    }
+    .fav-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #EFE9FC;
+    }
+    .fav-remove {
+      color: #9B4B6E;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      padding: 4px 10px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(55, 40, 75, 0.8);
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+    }
+    .modal-content {
+      background: #FFFFFF;
+      max-width: 340px;
+      width: 85%;
+      border-radius: 48px;
+      padding: 36px 28px;
+      text-align: center;
+      border-top: 6px solid #9B4B6E;
+      border-bottom: 2px solid #CBB8E2;
+    }
+    .modal-content i {
+      font-size: 56px;
+      color: #9B4B6E;
+    }
+    .close-modal {
+      background: #2D2A2E;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 60px;
+      font-weight: 700;
+      margin-top: 20px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2D2A2E;
+      color: #FDFAFF;
+      padding: 12px 28px;
+      border-radius: 60px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      border-left: 4px solid #9B4B6E;
+    }
+    .empty-favs {
+      color: #A692C0;
+      text-align: center;
+      padding: 24px;
+      font-size: 14px;
+    }
+    #filterBadge {
+      background: #EDE5F8;
+      padding: 6px 16px;
+      border-radius: 60px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4C3C5C;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EDE5F8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B392D0;
+      border-radius: 10px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+      .app-container {
+        border-radius: 24px;
+      }
+      .product-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .product-img {
+        height: 180px;
+      }
+      .product-title {
+        font-size: 13px;
+      }
+      .product-price {
+        font-size: 15px;
+      }
+      .btn-add {
+        padding: 10px 0;
+        font-size: 11px;
+      }
+      .cart-bar {
+        padding: 12px 16px;
+      }
+      .cart-total {
+        font-size: 20px;
+      }
+      .search-section {
+        padding: 12px 16px;
+      }
+      .categories {
+        padding: 8px 16px;
+      }
+      .main-content {
+        padding: 8px 16px 20px;
+      }
+    }
+    @media (max-width: 480px) {
+      .product-grid {
+        gap: 12px;
+      }
+      .product-info {
+        padding: 10px;
+      }
+      .heart-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="status-bar">
+    <span>Flow Shop • Lavender</span>
+    <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+  </div>
+  <div class="app-header">
+    <div class="logo">
+      <h1>Flow Shop</h1>
+      <p>lavender • aura • edit</p>
+    </div>
+    <div class="header-icons">
+      <div class="heart-badge">
+        <i class="far fa-heart" id="profileHeartIcon"></i>
+        <span class="heart-count-badge" id="heartCountBadge">0</span>
+      </div>
+      <i class="far fa-user-circle" id="profileIconBtn"></i>
+    </div>
+  </div>
+
+  <div class="search-section">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search dresses, tops, bags...">
+      <i class="fas fa-sliders-h" id="filterIcon" style="cursor: pointer;"></i>
+    </div>
+  </div>
+
+  <div class="categories">
+    <div class="section-title">
+      <span>📂 Shop by Category</span>
+      <span id="filterBadge">⚡ live</span>
+    </div>
+    <div class="cat-scroll" id="categoryContainer">
+      <div class="cat-item active" data-cat="all"><i class="fas fa-th-large"></i> All</div>
+      <div class="cat-item" data-cat="dresses"><i class="fas fa-female"></i> Dresses</div>
+      <div class="cat-item" data-cat="tops"><i class="fas fa-tshirt"></i> Tops</div>
+      <div class="cat-item" data-cat="bottoms"><i class="fas fa-shoe-prints"></i> Bottoms</div>
+      <div class="cat-item" data-cat="accessories"><i class="fas fa-gem"></i> Accessories</div>
+    </div>
+    <div class="filter-group">
+      <select id="sizeFilter" class="filter-select">
+        <option value="all">📏 ALL SIZES</option>
+        <option value="XS">XS</option><option value="S">S</option><option value="M">M</option>
+        <option value="L">L</option><option value="XL">XL</option><option value="One Size">One Size</option>
+      </select>
+      <select id="colorFilter" class="filter-select">
+        <option value="all">🎨 ALL COLORS</option>
+        <option value="Black">Black</option><option value="White">White</option><option value="Pink">Pink</option>
+        <option value="Blue">Blue</option><option value="Beige">Beige</option><option value="Red">Red</option><option value="Purple">Purple</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="main-content" id="mainContent">
+    <div class="section-title">
+      <span>✨ Trending Now</span>
+      <span style="font-size:13px; color:#9B4B6E; font-weight:600;">❤️ tap heart to love</span>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+
+  <div class="cart-bar">
+    <div class="cart-info">
+      <div class="cart-icon">
+        <i class="fas fa-shopping-bag fa-lg"></i>
+        <span class="cart-count" id="cartCount">0</span>
+      </div>
+      <div>
+        <div style="font-size:12px; font-weight:600;">TOTAL</div>
+        <div class="cart-total" id="cartTotalPrice">₱0</div>
+      </div>
+    </div>
+    <button class="checkout-btn" id="checkoutBtn"><i class="fas fa-bolt"></i> Checkout</button>
+  </div>
+  <div id="toastMsg" class="toast-msg">✨</div>
+</div>
+
+<!-- Profile Panel -->
+<div id="profileOverlay" class="profile-overlay">
+  <div class="profile-panel">
+    <div style="display: flex; justify-content: flex-end;">
+      <i class="fas fa-times" id="closeProfileBtn" style="font-size:28px; cursor:pointer; color:#6A5A7A;"></i>
+    </div>
+    <div class="profile-avatar">
+      <i class="fas fa-feather-alt"></i>
+    </div>
+    <div class="profile-field">
+      <label>Full Name</label>
+      <input type="text" id="profileName" placeholder="Fashion Lover">
+    </div>
+    <div class="profile-field">
+      <label>Email</label>
+      <input type="email" id="profileEmail" placeholder="hello@flowshop.com">
+    </div>
+    <button class="save-profile-btn" id="saveProfileBtn">Save Profile</button>
+    <div class="favorites-section">
+      <h4 style="margin-bottom:16px; font-weight:700; color:#3C3542;"><i class="fas fa-heart" style="color:#9B4B6E;"></i> My Loved Items (<span id="favCountPanel">0</span>)</h4>
+      <div id="favoritesList" style="max-height:280px; overflow-y:auto;">❤️ No favorites yet</div>
+    </div>
+    <button class="close-profile" id="closeProfileBtn2">Close</button>
+  </div>
+</div>
+
+<div id="checkoutModal" class="modal">
+  <div class="modal-content">
+    <i class="fas fa-check-circle"></i>
+    <h3 style="margin-top:8px;">Order Confirmed</h3>
+    <p id="modalMessage">Thank you for supporting soft & slow fashion 🌸</p>
+    <button class="close-modal" id="closeModalBtn">Shop More</button>
+  </div>
+</div>
+
+<script>
+  // ---------- PRODUCT DATABASE (all images untouched) ----------
+  const products = [
+    { id: 1, name: "Floral Ruched Midi", price: 1599, category: "dresses", size: "S", color: "Pink", img: "https://tse2.mm.bing.net/th/id/OIP.0ITvY9unH691Yv2zQMcm_QHaJQ?pid=Api&P=0&h=180" },
+    { id: 2, name: "Silk Satin Slip", price: 2199, category: "dresses", size: "M", color: "Beige", img: "https://tse1.mm.bing.net/th/id/OIP.3pfPnSl6Oy1eJ8DRO3KrlQHaIX?pid=Api&P=0&h=180" },
+    { id: 3, name: "Velvet Bodycon", price: 1890, category: "dresses", size: "L", color: "Black", img: "https://tse2.mm.bing.net/th/id/OIP.9zrZnAHgs06qfhlFkUdu-QHaJ4?pid=Api&P=0&h=180" },
+    { id: 4, name: "Linen Summer Mini", price: 1299, category: "dresses", size: "XS", color: "White", img: "https://images.vestiairecollective.com/images/resized/w=1024,h=1024,q=75,f=auto,/produit/54748163-1_3.jpg" },
+    { id: 5, name: "Embroidered Maxi", price: 2799, category: "dresses", size: "M", color: "Purple", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcs7MhqUOVK2hwmKA10DMBW5U08_Wo_DutGQ&s" },
+    { id: 6, name: "Off-Shoulder Knit", price: 1699, category: "dresses", size: "S", color: "Red", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRW9Qd_Wd6atipcRlDC7LVEwf-pu7_pTfbr3w&s" },
+    { id: 7, name: "Wrap Tie Dress", price: 1999, category: "dresses", size: "L", color: "Blue", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwBIB3iolW9Rp3It3eM5BxvQQz02sanbvNrg&s" },
+    { id: 8, name: "Cropped Cardigan", price: 1099, category: "tops", size: "M", color: "Beige", img: "https://destree.com/cdn/shop/files/Captured_ecran2024-10-11172950.png?v=1744470826" },
+    { id: 9, name: "Silk Cami Top", price: 799, category: "tops", size: "XS", color: "White", img: "https://hrd-live.cdn.scayle.cloud/images/fdd63fb2baecc43d3359ecab8bc0e3e1.jpg?brightness=1&width=922&height=1230&quality=75&bg=ffffff" },
+    { id: 10, name: "Oversized Blazer", price: 2499, category: "tops", size: "XL", color: "Black", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLyR-EeCZv-FSKE0oJoZXdC08u6JsFmp8hUQ&s" },
+    { id: 11, name: "Linen Button-Up", price: 1299, category: "tops", size: "L", color: "Blue", img: "https://img01.ztat.net/article/spp-media-p1/9a752f2609894b408bd05874ec383995/79a6e13c556448b780458866817e51ed.jpg?imwidth=762&filter=packshot" },
+    { id: 12, name: "Graphic Tee", price: 599, category: "tops", size: "M", color: "Pink", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoWrMYbufjYF-7-I3ETWXvc0aN93cMSrkJ_A&s" },
+    { id: 13, name: "Turtleneck Sweater", price: 1399, category: "tops", size: "S", color: "Black", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcVqc-yMOFXBeoanE97jErVTG3iWVE5XqF_Q&s" },
+    { id: 14, name: "Ruffle Sleeve Blouse", price: 1199, category: "tops", size: "M", color: "White", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR14kLwr_N4j05OhoQhiPV7ycCjFgvSsClkfg&s" },
+    { id: 15, name: "Tailored Trousers", price: 1799, category: "bottoms", size: "M", color: "Black", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7gdVqlvkhJvYwRUYx41bRMpMHkAbLNcsNCw&s" },
+    { id: 16, name: "Wide Leg Denim", price: 1599, category: "bottoms", size: "L", color: "Blue", img: "https://exquise.com/cdn/shop/files/images-4737bce3-5eb2-431f-9db5-7aad9ceea8e7-11eb1182-8b01-4f17-b5d8-11ac4d7d7d08-image-720-webp.jpg?v=1757340715&width=720" },
+    { id: 17, name: "Pleated Tennis Skirt", price: 1199, category: "bottoms", size: "S", color: "White", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdDJFXX90UPJLfIGkU3EOof6wPau8sKlO0MA&s" },
+    { id: 18, name: "Leather Leggings", price: 1499, category: "bottoms", size: "XS", color: "Black", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWykpahkzXVPexhFUFpcpANCRmVQHtRTRlWQ&s" },
+    { id: 19, name: "Cargo Cargo Pants", price: 1399, category: "bottoms", size: "XL", color: "Beige", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlxKCf1P6AkFDz_dz4LhR09GqxGEei20Tmtw&s" },
+    { id: 20, name: "Satin Palazzo", price: 1699, category: "bottoms", size: "L", color: "Purple", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR72zFel8eHhqSZ8n9aUGRmW0w7wR7LWB4M6Q&s" },
+    { id: 21, name: "High Waisted Shorts", price: 899, category: "bottoms", size: "M", color: "Pink", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7TXu4iUPc6EfmV9ASjRtuBPU0y5qxKLazqA&s" },
+    { id: 22, name: "Leather Crescent Bag", price: 2299, category: "accessories", size: "One Size", color: "Beige", img: "https://tommy-europe.scene7.com/is/image/TommyEurope/AW0AW17536_ACI_main?$b2c_updp_m_mainImage_1920$" },
+    { id: 23, name: "Aviator Sunglasses", price: 890, category: "accessories", size: "One Size", color: "Black", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTW4UsZ9KR_epgoFBGlddyv_D-dw_agmTBRvA&s" },
+    { id: 24, name: "Pearl Hair Claw", price: 390, category: "accessories", size: "One Size", color: "Beige", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVrZOqjFOX0mec8wMUBDbjjW_glaOzJJUPIA&s" },
+    { id: 25, name: "Chain Necklace Set", price: 599, category: "accessories", size: "One Size", color: "Gold", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzjXrg3Vr2fi1bKDcaPuZ4l33JIRDngbOcvA&s" },
+    { id: 26, name: "Silk Scarf", price: 749, category: "accessories", size: "One Size", color: "Red", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnGbJ97ERrelFr73Jf6zrzQaxz08pUumVNPg&s" },
+    { id: 27, name: "Beanie Cap", price: 450, category: "accessories", size: "One Size", color: "Black", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAF9XC09E46qP8sxMDIa3Jlhe8NMS3WtYfcg&s" },
+    { id: 28, name: "Leather Belt", price: 899, category: "accessories", size: "One Size", color: "Brown", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSPS6SSVHTtevFEX6taAyBoyjD55TR8KWqkw&s" }
+  ];
+
+  let cart = [], favorites = new Set();
+  let activeCategory = "all", searchQuery = "", selectedSize = "all", selectedColor = "all";
+  let userProfile = { name: "Fashion Lover", email: "hello@flowshop.com" };
+
+  // DOM Elements
+  const productGrid = document.getElementById("productGrid"), searchInput = document.getElementById("searchInput");
+  const categoryItems = document.querySelectorAll(".cat-item"), sizeFilter = document.getElementById("sizeFilter"), colorFilter = document.getElementById("colorFilter");
+  const cartCountSpan = document.getElementById("cartCount"), cartTotalSpan = document.getElementById("cartTotalPrice"), checkoutBtn = document.getElementById("checkoutBtn");
+  const modal = document.getElementById("checkoutModal"), closeModalBtn = document.getElementById("closeModalBtn"), toastMsg = document.getElementById("toastMsg");
+  const profileOverlay = document.getElementById("profileOverlay"), profileIconBtn = document.getElementById("profileIconBtn"), profileHeartIcon = document.getElementById("profileHeartIcon");
+  const closeProfileBtn = document.getElementById("closeProfileBtn"), closeProfileBtn2 = document.getElementById("closeProfileBtn2"), saveProfileBtn = document.getElementById("saveProfileBtn");
+  const profileNameInput = document.getElementById("profileName"), profileEmailInput = document.getElementById("profileEmail"), favoritesListDiv = document.getElementById("favoritesList");
+  const heartCountBadge = document.getElementById("heartCountBadge"), favCountPanel = document.getElementById("favCountPanel");
+
+  let toastTO;
+  function showToast(msg, isErr = false) { toastMsg.innerText = msg; toastMsg.style.background = isErr ? "#2D2A2E" : "#2D2A2E"; toastMsg.style.opacity = "1"; clearTimeout(toastTO); toastTO = setTimeout(() => toastMsg.style.opacity = "0", 1400); }
+  function toggleFavorite(id) { if (favorites.has(id)) { favorites.delete(id); showToast(`💔 Removed`); } else { favorites.add(id); showToast(`❤️ Added to favorites`); } updateHeartIndicators(); renderProducts(); updateFavoritesPanel(); }
+  function updateHeartIndicators() { heartCountBadge.innerText = favorites.size; favCountPanel.innerText = favorites.size; }
+  function updateFavoritesPanel() { const favProds = Array.from(favorites).map(id=>products.find(p=>p.id===id)).filter(p=>p); if(!favProds.length) { favoritesListDiv.innerHTML=`<div class="empty-favs"><i class="far fa-heart"></i> No favorites yet<br>❤️ Tap heart on any product</div>`; return; } favoritesListDiv.innerHTML = favProds.map(p=>`<div class="fav-item"><span style="flex:1; font-weight:500;">${p.name}<br><span style="color:#9B4B6E;">₱${p.price}</span></span><span class="fav-remove" data-id="${p.id}"><i class="fas fa-trash-alt"></i> remove</span></div>`).join(''); document.querySelectorAll('.fav-remove').forEach(btn=>btn.addEventListener('click',(e)=>{ let pid=parseInt(btn.dataset.id); if(favorites.has(pid)){ favorites.delete(pid); updateHeartIndicators(); renderProducts(); updateFavoritesPanel(); showToast(`💔 Removed`); } })); }
+  function getFiltered(){ return products.filter(p=> (activeCategory==="all"||p.category===activeCategory) && (!searchQuery||p.name.toLowerCase().includes(searchQuery.toLowerCase())) && (selectedSize==="all"||p.size===selectedSize) && (selectedColor==="all"||p.color===selectedColor)); }
+  function renderProducts(){ const filtered=getFiltered(); if(!filtered.length){ productGrid.innerHTML=`<div style="grid-column:1/-1; text-align:center; padding:60px 20px;"><i class="fas fa-flower" style="font-size:56px; opacity:0.5;"></i><p style="margin-top:16px;">No items found ✨</p></div>`; return; } productGrid.innerHTML=filtered.map(p=>`<div class="product-card"><button class="heart-btn ${favorites.has(p.id)?'liked':''}" data-id="${p.id}"><i class="${favorites.has(p.id)?'fas':'far'} fa-heart"></i></button><div class="product-img"><img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='https://placehold.co/400x500/f1f5f9/94a3b8?text=Image+Not+Found'"></div><div class="product-info"><div class="product-title">${p.name}</div><div class="product-price">₱${p.price.toLocaleString()}</div><div class="product-meta"><span>${p.size} / ${p.color}</span></div><button class="btn-add" data-id="${p.id}"><i class="fas fa-plus-circle"></i> Add to cart</button></div></div>`).join(''); document.querySelectorAll('.heart-btn').forEach(btn=>btn.addEventListener('click',(e)=>{ e.stopPropagation(); toggleFavorite(parseInt(btn.dataset.id)); })); document.querySelectorAll('.btn-add').forEach(btn=>btn.addEventListener('click',(e)=>{ let prod=products.find(p=>p.id===parseInt(btn.dataset.id)); if(prod) addToCart(prod); })); }
+  function addToCart(product){ let item=cart.find(i=>i.id===product.id); if(item) item.quantity++; else cart.push({id:product.id, product:product, quantity:1}); showToast(`🛍️ ${product.name} added`); updateCartUI(); }
+  function updateCartUI(){ let totalItems=cart.reduce((a,i)=>a+i.quantity,0), totalPrice=cart.reduce((a,i)=>a+(i.product.price*i.quantity),0); cartCountSpan.innerText=totalItems; cartTotalSpan.innerText=`₱${totalPrice.toLocaleString()}`; }
+  function executeCheckout(){ if(!cart.length){ showToast("Cart empty",true); return; } let amt=cart.reduce((a,i)=>a+(i.product.price*i.quantity),0), cnt=cart.reduce((a,i)=>a+i.quantity,0); document.getElementById("modalMessage").innerHTML=`🎉 Ordered <strong>${cnt} items</strong> for <strong>₱${amt.toLocaleString()}</strong>.<br>🌿 Lavender state of mind.`; modal.style.display="flex"; cart=[]; updateCartUI(); renderProducts(); }
+  function closeModalFunc(){ modal.style.display="none"; }
+  function openProfile(){ profileNameInput.value=userProfile.name; profileEmailInput.value=userProfile.email; updateFavoritesPanel(); profileOverlay.style.display="flex"; }
+  function saveProfile(){ userProfile.name=profileNameInput.value.trim()||"Fashion Lover"; userProfile.email=profileEmailInput.value.trim()||"hello@flowshop.com"; showToast("Profile saved"); closeProfilePanel(); }
+  function closeProfilePanel(){ profileOverlay.style.display="none"; }
+  function applyFiltersAndRender(){ renderProducts(); categoryItems.forEach(c=>{ if(c.dataset.cat===activeCategory) c.classList.add('active'); else c.classList.remove('active'); }); let fCount=(selectedSize!=="all"?1:0)+(selectedColor!=="all"?1:0)+(activeCategory!=="all"?1:0)+(searchQuery?1:0); document.getElementById("filterBadge").innerText=fCount?`🎯 ${fCount} active`:"⚡ live"; }
+  searchInput.addEventListener('input',e=>{ searchQuery=e.target.value; applyFiltersAndRender(); });
+  categoryItems.forEach(c=>c.addEventListener('click',()=>{ activeCategory=c.dataset.cat; applyFiltersAndRender(); }));
+  sizeFilter.addEventListener('change',e=>{ selectedSize=e.target.value; applyFiltersAndRender(); });
+  colorFilter.addEventListener('change',e=>{ selectedColor=e.target.value; applyFiltersAndRender(); });
+  checkoutBtn.addEventListener('click',executeCheckout); closeModalBtn.addEventListener('click',closeModalFunc); modal.addEventListener('click',e=>{ if(e.target===modal)closeModalFunc(); });
+  profileIconBtn.addEventListener('click',openProfile); profileHeartIcon.addEventListener('click',openProfile);
+  closeProfileBtn.addEventListener('click',closeProfilePanel); closeProfileBtn2.addEventListener('click',closeProfilePanel);
+  saveProfileBtn.addEventListener('click',saveProfile);
+  document.getElementById("filterIcon").addEventListener("click",()=>document.querySelector('.filter-group').scrollIntoView({behavior:'smooth'}));
+  function init(){ renderProducts(); updateCartUI(); updateFavoritesPanel(); updateHeartIndicators(); }
+  init();
+</script>
+</body>
+</html>
